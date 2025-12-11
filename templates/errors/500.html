@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - NexusCRM{% endblock %}
+
+{% block body %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--color-gray-50);">
+    <div style="text-align: center; padding: 2rem;">
+        <div style="font-size: 8rem; font-weight: 700; color: var(--color-gray-200); line-height: 1;">500</div>
+        <h1 style="margin-bottom: 1rem;">Something Went Wrong</h1>
+        <p style="color: var(--color-gray-500); margin-bottom: 2rem;">
+            We're experiencing technical difficulties. Please try again later.
+        </p>
+        <div style="display: flex; gap: 1rem; justify-content: center;">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                <i class="fas fa-home"></i> Go Home
+            </a>
+            <a href="javascript:location.reload()" class="btn btn-secondary">
+                <i class="fas fa-redo"></i> Try Again
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

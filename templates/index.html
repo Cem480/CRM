@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}NexusCRM - Marketing Automation Platform{% endblock %}
+
+{% block body %}
+<!-- Navigation -->
+<nav class="navbar">
+    <div class="container">
+        <div class="navbar-brand">
+            <a href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="NexusCRM">
+            </a>
+        </div>
+        <div class="navbar-menu">
+            <a href="#features" class="nav-link">Features</a>
+            <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started Free</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">
+                    <span class="text-gradient">Marketing Automation</span><br>Made Simple
+                </h1>
+                <p class="hero-subtitle">
+                    Segment your audience, automate campaigns, and drive results with NexusCRM's powerful marketing automation platform.
+                </p>
+                <div class="hero-buttons">
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-rocket"></i> Start Free Trial
+                    </a>
+                    <a href="#features" class="btn btn-outline btn-lg">
+                        <i class="fas fa-play-circle"></i> See How It Works
+                    </a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="card" style="padding: 1.5rem;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="stat-card" style="padding: 1rem;">
+                            <div class="stat-icon bg-primary" style="width: 40px; height: 40px; font-size: 1rem;"><i class="fas fa-users"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-label">Contacts</div>
+                                <div class="stat-value" style="font-size: 1.5rem;">24,521</div>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="padding: 1rem;">
+                            <div class="stat-icon bg-success" style="width: 40px; height: 40px; font-size: 1rem;"><i class="fas fa-envelope-open"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-label">Open Rate</div>
+                                <div class="stat-value" style="font-size: 1.5rem;">42.5%</div>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="padding: 1rem;">
+                            <div class="stat-icon bg-info" style="width: 40px; height: 40px; font-size: 1rem;"><i class="fas fa-bullseye"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-label">Conversion</div>
+                                <div class="stat-value" style="font-size: 1.5rem;">8.3%</div>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="padding: 1rem;">
+                            <div class="stat-icon bg-warning" style="width: 40px; height: 40px; font-size: 1rem;"><i class="fas fa-dollar-sign"></i></div>
+                            <div class="stat-content">
+                                <div class="stat-label">Revenue</div>
+                                <div class="stat-value" style="font-size: 1.5rem;">$125K</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section" id="features">
+    <div class="container">
+        <div class="section-header">
+            <h2>Marketing Automation Module</h2>
+            <p>Everything you need to design, execute, and measure targeted campaigns</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon" style="background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); color: white;">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <h3>Segmentation</h3>
+                <p>Group customers and leads based on demographics, purchase history, and behavioral data for hyper-personalized messaging.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background: linear-gradient(135deg, var(--color-success), #059669); color: white;">
+                    <i class="fas fa-paper-plane"></i>
+                </div>
+                <h3>Campaign Management</h3>
+                <p>Automate email sequences, social media posts, and advertising campaigns based on customer lifecycle events.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon" style="background: linear-gradient(135deg, var(--color-info), #2563EB); color: white;">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h3>Marketing Analytics</h3>
+                <p>Measure campaign effectiveness, lead conversion rates, and attribute revenue generated directly back to marketing efforts.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Architecture Section -->
+<section style="padding: 4rem 0; background: var(--color-gray-50);">
+    <div class="container">
+        <div class="section-header">
+            <h2>Built with Best Practices</h2>
+            <p>CS411 Software Architecture Design - Following Industry Standards</p>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+            <div class="card" style="text-align: center; padding: 2rem;">
+                <i class="fas fa-layer-group" style="font-size: 2.5rem; color: var(--color-primary); margin-bottom: 1rem;"></i>
+                <h4>Layered Architecture</h4>
+                <p style="color: var(--color-gray-600); font-size: 0.875rem; margin-bottom: 0;">MVC + Service Layer</p>
+            </div>
+            <div class="card" style="text-align: center; padding: 2rem;">
+                <i class="fas fa-database" style="font-size: 2.5rem; color: var(--color-success); margin-bottom: 1rem;"></i>
+                <h4>PostgreSQL</h4>
+                <p style="color: var(--color-gray-600); font-size: 0.875rem; margin-bottom: 0;">UUID, JSONB, Indexing</p>
+            </div>
+            <div class="card" style="text-align: center; padding: 2rem;">
+                <i class="fas fa-shield-alt" style="font-size: 2.5rem; color: var(--color-warning); margin-bottom: 1rem;"></i>
+                <h4>JWT Security</h4>
+                <p style="color: var(--color-gray-600); font-size: 0.875rem; margin-bottom: 0;">bcrypt + Multi-layer</p>
+            </div>
+            <div class="card" style="text-align: center; padding: 2rem;">
+                <i class="fab fa-python" style="font-size: 2.5rem; color: var(--color-info); margin-bottom: 1rem;"></i>
+                <h4>Flask + Python</h4>
+                <p style="color: var(--color-gray-600); font-size: 0.875rem; margin-bottom: 0;">Clean, Testable Code</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section style="padding: 4rem 0; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); color: white;">
+    <div class="container" style="text-align: center;">
+        <h2 style="color: white; margin-bottom: 1rem;">Ready to Transform Your Marketing?</h2>
+        <p style="font-size: 1.125rem; margin-bottom: 2rem; opacity: 0.9;">Start your free trial today. No credit card required.</p>
+        <a href="{{ url_for('register') }}" class="btn btn-lg" style="background: white; color: var(--color-primary);">
+            Get Started Now <i class="fas fa-arrow-right" style="margin-left: 0.5rem;"></i>
+        </a>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer style="background: var(--color-gray-900); color: var(--color-gray-400); padding: 2rem 0;">
+    <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <p style="margin: 0;">&copy; 2025 NexusCRM - CS411 Project 2</p>
+        <div style="display: flex; gap: 1.5rem;">
+            <a href="https://github.com" target="_blank" style="color: var(--color-gray-400);"><i class="fab fa-github"></i> GitHub</a>
+        </div>
+    </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Unsubscribe - NexusCRM{% endblock %}
+
+{% block body %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--color-primary-50) 0%, #F5F3FF 100%); padding: 2rem;">
+    <div class="card" style="max-width: 600px; width: 100%; margin: 0 auto;">
+        <div class="card-body" style="padding: 3rem;">
+            <!-- Icon -->
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <div style="width: 80px; height: 80px; margin: 0 auto; background: linear-gradient(135deg, var(--color-warning), #D97706); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-envelope-open-text" style="font-size: 2rem; color: white;"></i>
+                </div>
+            </div>
+
+            <!-- Header -->
+            <h2 style="text-align: center; margin-bottom: 1rem;">Unsubscribe from Emails</h2>
+            
+            {% if contact %}
+            <p style="text-align: center; color: var(--color-gray-600); margin-bottom: 2rem;">
+                We're sorry to see you go, <strong>{{ contact.first_name or contact.email }}</strong>.
+            </p>
+            {% endif %}
+
+            <!-- Campaign Info -->
+            {% if campaign %}
+            <div style="background: var(--color-gray-50); padding: 1.5rem; border-radius: var(--radius-lg); margin-bottom: 2rem;">
+                <p style="font-size: 0.875rem; color: var(--color-gray-600); margin-bottom: 0.5rem;">
+                    <strong>Campaign:</strong> {{ campaign.name }}
+                </p>
+                {% if contact %}
+                <p style="font-size: 0.875rem; color: var(--color-gray-600); margin-bottom: 0;">
+                    <strong>Email:</strong> {{ contact.email }}
+                </p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Warning -->
+            <div class="alert alert-warning" style="margin-bottom: 2rem;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>
+                    <strong>Are you sure?</strong>
+                    <p style="margin-top: 0.5rem; margin-bottom: 0;">
+                        If you unsubscribe, you will no longer receive marketing emails, updates, or special offers from us.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <form action="{{ url_for('unsubscribe_confirm', campaign_id=campaign_id, contact_id=contact_id) }}" method="POST">
+                <div style="display: flex; gap: 1rem; flex-direction: column;">
+                    <button type="submit" class="btn btn-lg" style="background: var(--color-error); color: white;">
+                        <i class="fas fa-times-circle"></i> Yes, Unsubscribe Me
+                    </button>
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-arrow-left"></i> No, Keep Me Subscribed
+                    </a>
+                </div>
+            </form>
+
+            <!-- Footer -->
+            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--color-gray-200); text-align: center;">
+                <p style="font-size: 0.875rem; color: var(--color-gray-500); margin-bottom: 0;">
+                    You can update your email preferences anytime by contacting us at 
+                    <a href="mailto:support@nexuscrm.com" class="link-primary">support@nexuscrm.com</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

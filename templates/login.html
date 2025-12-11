@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Login - NexusCRM{% endblock %}
+
+{% block body %}
+<div class="auth-layout">
+    <!-- Left Side - Branding -->
+    <div class="auth-sidebar">
+        <div class="auth-sidebar-content">
+            <h1>Welcome Back to NexusCRM</h1>
+            <p>Your marketing automation command center awaits. Login to manage campaigns, analyze performance, and grow your business.</p>
+            <div class="auth-features">
+                <div class="auth-feature">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Real-time campaign analytics</span>
+                </div>
+                <div class="auth-feature">
+                    <i class="fas fa-users"></i>
+                    <span>Advanced audience segmentation</span>
+                </div>
+                <div class="auth-feature">
+                    <i class="fas fa-paper-plane"></i>
+                    <span>Automated email campaigns</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side - Login Form -->
+    <div class="auth-main">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <a href="{{ url_for('index') }}">
+                        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="NexusCRM">
+                    </a>
+                </div>
+                <h2>Sign In</h2>
+                <p>Enter your credentials to access your account</p>
+            </div>
+
+            <!-- Alert Container -->
+            <div id="alert-container"></div>
+
+            <!-- Login Form -->
+            <form id="login-form" novalidate>
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope"></i> Email Address
+                    </label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        placeholder="Enter your email"
+                        required
+                        autocomplete="email"
+                    >
+                    <span class="error-message" id="email-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-input">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            placeholder="Enter your password"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                            <i class="fas fa-eye" id="password-toggle-icon"></i>
+                        </button>
+                    </div>
+                    <span class="error-message" id="password-error"></span>
+                </div>
+
+                <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+                    <label class="checkbox-label" style="margin-bottom: 0;">
+                        <input type="checkbox" id="remember_me" name="remember_me">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#" class="link-primary" style="font-size: 0.875rem;">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-btn">
+                    <span class="btn-text">Sign In</span>
+                    <span class="btn-loader"><i class="fas fa-spinner fa-spin"></i></span>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="{{ url_for('register') }}" class="link-primary">Create one</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Toggle password visibility
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(inputId + '-toggle-icon');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+// Show alert
+function showAlert(message, type = 'error') {
+    const container = document.getElementById('alert-container');
+    container.innerHTML = `
+        <div class="alert alert-${type}">
+            <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+}
+
+// Clear alerts
+function clearAlerts() {
+    document.getElementById('alert-container').innerHTML = '';
+}
+
+// Validate email
+function validateEmail(email) {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+}
+
+// Handle form submission
+document.getElementById('login-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    clearAlerts();
+    
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const rememberMe = document.getElementById('remember_me').checked;
+    const btn = document.getElementById('login-btn');
+    
+    // Validation
+    let isValid = true;
+    
+    if (!email) {
+        document.getElementById('email-error').textContent = 'Email is required';
+        document.getElementById('email').classList.add('error');
+        isValid = false;
+    } else if (!validateEmail(email)) {
+        document.getElementById('email-error').textContent = 'Please enter a valid email';
+        document.getElementById('email').classList.add('error');
+        isValid = false;
+    } else {
+        document.getElementById('email-error').textContent = '';
+        document.getElementById('email').classList.remove('error');
+    }
+    
+    if (!password) {
+        document.getElementById('password-error').textContent = 'Password is required';
+        document.getElementById('password').classList.add('error');
+        isValid = false;
+    } else {
+        document.getElementById('password-error').textContent = '';
+        document.getElementById('password').classList.remove('error');
+    }
+    
+    if (!isValid) return;
+    
+    // Show loading state
+    btn.classList.add('loading');
+    btn.disabled = true;
+    
+    try {
+        const response = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                email: email,
+                password: password,
+                remember_me: rememberMe
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            window.location.href = '/dashboard';
+        } else {
+            showAlert(data.error || 'Invalid credentials');
+        }
+    } catch (error) {
+        showAlert('An error occurred. Please try again.');
+    } finally {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+    }
+});
+
+// Clear error on input
+document.querySelectorAll('input').forEach(input => {
+    input.addEventListener('input', function() {
+        this.classList.remove('error');
+        const errorEl = document.getElementById(this.id + '-error');
+        if (errorEl) errorEl.textContent = '';
+    });
+});
+</script>
+{% endblock %}

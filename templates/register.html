@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account - NexusCRM{% endblock %}
+
+{% block body %}
+<div class="auth-layout">
+    <!-- Left Side - Branding -->
+    <div class="auth-sidebar">
+        <div class="auth-sidebar-content">
+            <h1>Start Your Marketing Journey</h1>
+            <p>Create your NexusCRM account and unlock powerful marketing automation tools to grow your business.</p>
+            <div class="auth-features">
+                <div class="auth-feature">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Free 14-day trial</span>
+                </div>
+                <div class="auth-feature">
+                    <i class="fas fa-check-circle"></i>
+                    <span>No credit card required</span>
+                </div>
+                <div class="auth-feature">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Full feature access</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side - Register Form -->
+    <div class="auth-main">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <a href="{{ url_for('index') }}">
+                        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="NexusCRM">
+                    </a>
+                </div>
+                <h2>Create Account</h2>
+                <p>Fill in your details to get started</p>
+            </div>
+
+            <!-- Alert Container -->
+            <div id="alert-container"></div>
+
+            <!-- Register Form -->
+            <form id="register-form" novalidate>
+                <div class="form-group">
+                    <label for="full_name">
+                        <i class="fas fa-user"></i> Full Name
+                    </label>
+                    <input 
+                        type="text" 
+                        id="full_name" 
+                        name="full_name" 
+                        placeholder="Enter your full name"
+                        required
+                        autocomplete="name"
+                    >
+                    <span class="error-message" id="full_name-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope"></i> Email Address
+                    </label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        placeholder="Enter your email"
+                        required
+                        autocomplete="email"
+                    >
+                    <span class="error-message" id="email-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-input">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            placeholder="Create a strong password"
+                            required
+                            autocomplete="new-password"
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword('password')">
+                            <i class="fas fa-eye" id="password-toggle-icon"></i>
+                        </button>
+                    </div>
+                    <span class="error-message" id="password-error"></span>
+                    
+                    <!-- Password Strength -->
+                    <div class="password-strength">
+                        <div class="strength-meter">
+                            <div class="strength-meter-fill" id="strength-fill"></div>
+                        </div>
+                        <span class="strength-text" id="strength-text">Password strength</span>
+                    </div>
+                    
+                    <!-- Password Requirements -->
+                    <div class="password-requirements">
+                        <div class="requirement" id="req-length">
+                            <i class="fas fa-circle"></i> 8+ characters
+                        </div>
+                        <div class="requirement" id="req-upper">
+                            <i class="fas fa-circle"></i> Uppercase letter
+                        </div>
+                        <div class="requirement" id="req-lower">
+                            <i class="fas fa-circle"></i> Lowercase letter
+                        </div>
+                        <div class="requirement" id="req-number">
+                            <i class="fas fa-circle"></i> Number
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">
+                        <i class="fas fa-lock"></i> Confirm Password
+                    </label>
+                    <div class="password-input">
+                        <input 
+                            type="password" 
+                            id="confirm_password" 
+                            name="confirm_password" 
+                            placeholder="Confirm your password"
+                            required
+                            autocomplete="new-password"
+                        >
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirm_password')">
+                            <i class="fas fa-eye" id="confirm_password-toggle-icon"></i>
+                        </button>
+                    </div>
+                    <span class="error-message" id="confirm_password-error"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="terms" name="terms" required>
+                        <span>I agree to the <a href="#" class="link-primary">Terms of Service</a> and <a href="#" class="link-primary">Privacy Policy</a></span>
+                    </label>
+                    <span class="error-message" id="terms-error"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="register-btn">
+                    <span class="btn-text">Create Account</span>
+                    <span class="btn-loader"><i class="fas fa-spinner fa-spin"></i></span>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{{ url_for('login') }}" class="link-primary">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Toggle password visibility
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(inputId + '-toggle-icon');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+// Show alert
+function showAlert(message, type = 'error') {
+    const container = document.getElementById('alert-container');
+    container.innerHTML = `
+        <div class="alert alert-${type}">
+            <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+}
+
+// Clear alerts
+function clearAlerts() {
+    document.getElementById('alert-container').innerHTML = '';
+}
+
+// Validate email
+function validateEmail(email) {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+}
+
+// Check password strength
+function checkPasswordStrength(password) {
+    let strength = 0;
+    const requirements = {
+        length: password.length >= 8,
+        upper: /[A-Z]/.test(password),
+        lower: /[a-z]/.test(password),
+        number: /[0-9]/.test(password)
+    };
+    
+    // Update requirement indicators
+    Object.keys(requirements).forEach(key => {
+        const el = document.getElementById('req-' + key);
+        if (requirements[key]) {
+            el.classList.add('met');
+            strength++;
+        } else {
+            el.classList.remove('met');
+        }
+    });
+    
+    // Update strength meter
+    const fill = document.getElementById('strength-fill');
+    const text = document.getElementById('strength-text');
+    
+    const percentage = (strength / 4) * 100;
+    fill.style.width = percentage + '%';
+    
+    if (strength === 0) {
+        fill.style.background = 'var(--color-gray-300)';
+        text.textContent = 'Password strength';
+    } else if (strength <= 2) {
+        fill.style.background = 'var(--color-error)';
+        text.textContent = 'Weak password';
+    } else if (strength === 3) {
+        fill.style.background = 'var(--color-warning)';
+        text.textContent = 'Fair password';
+    } else {
+        fill.style.background = 'var(--color-success)';
+        text.textContent = 'Strong password';
+    }
+    
+    return requirements;
+}
+
+// Password input listener
+document.getElementById('password').addEventListener('input', function() {
+    checkPasswordStrength(this.value);
+});
+
+// Handle form submission
+document.getElementById('register-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    clearAlerts();
+    
+    const fullName = document.getElementById('full_name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirm_password').value;
+    const terms = document.getElementById('terms').checked;
+    const btn = document.getElementById('register-btn');
+    
+    // Validation
+    let isValid = true;
+    
+    // Full name
+    if (!fullName) {
+        document.getElementById('full_name-error').textContent = 'Full name is required';
+        document.getElementById('full_name').classList.add('error');
+        isValid = false;
+    } else {
+        document.getElementById('full_name-error').textContent = '';
+        document.getElementById('full_name').classList.remove('error');
+    }
+    
+    // Email
+    if (!email) {
+        document.getElementById('email-error').textContent = 'Email is required';
+        document.getElementById('email').classList.add('error');
+        isValid = false;
+    } else if (!validateEmail(email)) {
+        document.getElementById('email-error').textContent = 'Please enter a valid email';
+        document.getElementById('email').classList.add('error');
+        isValid = false;
+    } else {
+        document.getElementById('email-error').textContent = '';
+        document.getElementById('email').classList.remove('error');
+    }
+    
+    // Password
+    const reqs = checkPasswordStrength(password);
+    if (!password) {
+        document.getElementById('password-error').textContent = 'Password is required';
+        document.getElementById('password').classList.add('error');
+        isValid = false;
+    } else if (!reqs.length || !reqs.upper || !reqs.lower || !reqs.number) {
+        document.getElementById('password-error').textContent = 'Password does not meet requirements';
+        document.getElementById('password').classList.add('error');
+        isValid = false;
+    } else {
+        document.getElementById('password-error').textContent = '';
+        document.getElementById('password').classList.remove('error');
+    }
+    
+    // Confirm password
+    if (!confirmPassword) {
+        document.getElementById('confirm_password-error').textContent = 'Please confirm your password';
+        document.getElementById('confirm_password').classList.add('error');
+        isValid = false;
+    } else if (password !== confirmPassword) {
+        document.getElementById('confirm_password-error').textContent = 'Passwords do not match';
+        document.getElementById('confirm_password').classList.add('error');
+        isValid = false;
+    } else {
+        document.getElementById('confirm_password-error').textContent = '';
+        document.getElementById('confirm_password').classList.remove('error');
+    }
+    
+    // Terms
+    if (!terms) {
+        document.getElementById('terms-error').textContent = 'You must agree to the terms';
+        isValid = false;
+    } else {
+        document.getElementById('terms-error').textContent = '';
+    }
+    
+    if (!isValid) return;
+    
+    // Show loading state
+    btn.classList.add('loading');
+    btn.disabled = true;
+    
+    try {
+        const response = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                full_name: fullName,
+                email: email,
+                password: password
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            window.location.href = '/dashboard';
+        } else {
+            showAlert(data.error || 'Registration failed');
+        }
+    } catch (error) {
+        showAlert('An error occurred. Please try again.');
+    } finally {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+    }
+});
+
+// Clear error on input
+document.querySelectorAll('input').forEach(input => {
+    input.addEventListener('input', function() {
+        this.classList.remove('error');
+        const errorEl = document.getElementById(this.id + '-error');
+        if (errorEl) errorEl.textContent = '';
+    });
+});
+</script>
+{% endblock %}

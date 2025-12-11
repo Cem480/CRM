@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}Segments - NexusCRM{% endblock %}
+
+{% block body %}
+<div class="app-layout">
+    {% include 'partials/sidebar.html' %}
+
+    <main class="app-main">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">Segments</h1>
+                <p class="page-subtitle">Group your contacts for targeted campaigns</p>
+            </div>
+            <div>
+                <button class="btn btn-primary" onclick="openSegmentModal()">
+                    <i class="fas fa-plus"></i> Create Segment
+                </button>
+            </div>
+        </div>
+
+        <!-- Segments Grid -->
+        {% if segments_data.segments %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem;">
+            {% for segment in segments_data.segments %}
+            <div class="card">
+                <div class="card-body">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div>
+                            <h3 style="margin-bottom: 0.25rem;">{{ segment.name }}</h3>
+                            <p style="color: var(--color-gray-500); font-size: 0.875rem; margin-bottom: 0;">
+                                {{ segment.description or 'No description' }}
+                            </p>
+                        </div>
+                        {% if segment.is_dynamic %}
+                            <span class="badge badge-primary">Dynamic</span>
+                        {% else %}
+                            <span class="badge badge-gray">Static</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div style="display: flex; gap: 2rem; margin-bottom: 1rem;">
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--color-primary);">
+                                {{ segment.contact_count | default(0) }}
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--color-gray-500);">Contacts</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--color-success);">
+                                {{ segment.campaigns_count | default(0) }}
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--color-gray-500);">Campaigns</div>
+                        </div>
+                    </div>
+                    
+                    {% if segment.criteria %}
+                    <div style="margin-bottom: 1rem;">
+                        <div style="font-size: 0.75rem; color: var(--color-gray-500); margin-bottom: 0.5rem;">Criteria:</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                            {% if segment.criteria.country %}
+                            <span class="badge badge-info">Country: {{ segment.criteria.country }}</span>
+                            {% endif %}
+                            {% if segment.criteria.lead_score_min %}
+                            <span class="badge badge-info">Score ≥ {{ segment.criteria.lead_score_min }}</span>
+                            {% endif %}
+                            {% if segment.criteria.tags %}
+                            <span class="badge badge-info">Tags: {{ segment.criteria.tags | join(', ') }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                        <button class="btn btn-sm btn-secondary" onclick="editSegment('{{ segment.id }}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteSegment('{{ segment.id }}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if segments_data.pages > 1 %}
+        <div class="pagination" style="margin-top: 2rem;">
+            {% for p in range(1, segments_data.pages + 1) %}
+                {% if p == segments_data.page %}
+                    <span class="pagination-btn active">{{ p }}</span>
+                {% else %}
+                    <a href="?page={{ p }}" class="pagination-btn">{{ p }}</a>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="card">
+            <div class="empty-state">
+                <i class="fas fa-layer-group"></i>
+                <h3>No segments yet</h3>
+                <p>Create your first segment to organize contacts and run targeted campaigns</p>
+                <button class="btn btn-primary" onclick="openSegmentModal()">
+                    <i class="fas fa-plus"></i> Create Segment
+                </button>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+<!-- Create/Edit Segment Modal -->
+<div class="modal-backdrop" id="segment-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modal-title">Create Segment</h3>
+            <button class="modal-close" onclick="closeSegmentModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="segment-form">
+                <input type="hidden" id="segment-id">
+                
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label for="segment_name">Segment Name *</label>
+                    <input type="text" id="segment_name" name="name" placeholder="e.g., VIP Customers" required>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label for="segment_description">Description</label>
+                    <textarea id="segment_description" name="description" rows="2" placeholder="Describe this segment..." style="width: 100%; padding: 0.75rem; border: 2px solid var(--color-gray-200); border-radius: var(--radius-lg);"></textarea>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="is_dynamic" name="is_dynamic" checked>
+                        <span>Dynamic Segment (auto-updates based on criteria)</span>
+                    </label>
+                </div>
+                
+                <h4 style="margin: 1.5rem 0 1rem; font-size: 1rem;">Segment Criteria</h4>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label for="criteria_country">Country</label>
+                        <input type="text" id="criteria_country" name="criteria_country" placeholder="e.g., United States">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label for="criteria_city">City</label>
+                        <input type="text" id="criteria_city" name="criteria_city" placeholder="e.g., New York">
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label for="criteria_lead_score_min">Min Lead Score</label>
+                        <input type="number" id="criteria_lead_score_min" name="lead_score_min" min="0" max="100" placeholder="0">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label for="criteria_lead_score_max">Max Lead Score</label>
+                        <input type="number" id="criteria_lead_score_max" name="lead_score_max" min="0" max="100" placeholder="100">
+                    </div>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="criteria_tags">Tags (comma-separated)</label>
+                    <input type="text" id="criteria_tags" name="tags" placeholder="e.g., premium, newsletter">
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeSegmentModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveSegment()">Save Segment</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function openSegmentModal(segmentId = null) {
+    const modal = document.getElementById('segment-modal');
+    const title = document.getElementById('modal-title');
+    
+    if (segmentId) {
+        title.textContent = 'Edit Segment';
+        loadSegment(segmentId);
+    } else {
+        title.textContent = 'Create Segment';
+        document.getElementById('segment-form').reset();
+        document.getElementById('segment-id').value = '';
+        document.getElementById('is_dynamic').checked = true;
+    }
+    
+    modal.classList.add('active');
+}
+
+function closeSegmentModal() {
+    document.getElementById('segment-modal').classList.remove('active');
+}
+
+async function loadSegment(segmentId) {
+    try {
+        const response = await fetch(`/api/segments/${segmentId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+            const segment = data.segment;
+            document.getElementById('segment-id').value = segment.id;
+            document.getElementById('segment_name').value = segment.name;
+            document.getElementById('segment_description').value = segment.description || '';
+            document.getElementById('is_dynamic').checked = segment.is_dynamic;
+            
+            if (segment.criteria) {
+                document.getElementById('criteria_country').value = segment.criteria.country || '';
+                document.getElementById('criteria_city').value = segment.criteria.city || '';
+                document.getElementById('criteria_lead_score_min').value = segment.criteria.lead_score_min || '';
+                document.getElementById('criteria_lead_score_max').value = segment.criteria.lead_score_max || '';
+                document.getElementById('criteria_tags').value = (segment.criteria.tags || []).join(', ');
+            }
+        }
+    } catch (error) {
+        console.error('Error loading segment:', error);
+    }
+}
+
+async function saveSegment() {
+    const segmentId = document.getElementById('segment-id').value;
+    
+    const criteria = {};
+    const country = document.getElementById('criteria_country').value.trim();
+    const city = document.getElementById('criteria_city').value.trim();
+    const scoreMin = document.getElementById('criteria_lead_score_min').value;
+    const scoreMax = document.getElementById('criteria_lead_score_max').value;
+    const tags = document.getElementById('criteria_tags').value.trim();
+    
+    if (country) criteria.country = country;
+    if (city) criteria.city = city;
+    if (scoreMin) criteria.lead_score_min = parseInt(scoreMin);
+    if (scoreMax) criteria.lead_score_max = parseInt(scoreMax);
+    if (tags) criteria.tags = tags.split(',').map(t => t.trim()).filter(t => t);
+    
+    const formData = {
+        name: document.getElementById('segment_name').value,
+        description: document.getElementById('segment_description').value,
+        is_dynamic: document.getElementById('is_dynamic').checked,
+        criteria: criteria
+    };
+    
+    try {
+        const url = segmentId ? `/api/segments/${segmentId}` : '/api/segments';
+        const method = segmentId ? 'PUT' : 'POST';
+        
+        const response = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            closeSegmentModal();
+            location.reload();
+        } else {
+            alert(data.error || 'Failed to save segment');
+        }
+    } catch (error) {
+        alert('An error occurred');
+    }
+}
+
+function editSegment(segmentId) {
+    openSegmentModal(segmentId);
+}
+
+async function deleteSegment(segmentId) {
+    if (!confirm('Are you sure you want to delete this segment?')) return;
+    
+    try {
+        const response = await fetch(`/api/segments/${segmentId}`, { method: 'DELETE' });
+        const data = await response.json();
+        
+        if (data.success) {
+            location.reload();
+        } else {
+            alert(data.error || 'Failed to delete segment');
+        }
+    } catch (error) {
+        alert('An error occurred');
+    }
+}
+</script>
+{% endblock %}

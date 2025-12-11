@@ -1,0 +1,74 @@
+<!-- Sidebar Navigation -->
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <img src="{{ url_for('static', filename='images/logo-icon.svg') }}" alt="NexusCRM" style="width: 40px; height: 40px;">
+        <div class="sidebar-brand-text">Nexus<span>CRM</span></div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section">
+            <div class="nav-section-title">Main</div>
+            <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-th-large"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('analytics_page') }}" class="nav-item {% if request.endpoint == 'analytics_page' %}active{% endif %}">
+                <i class="fas fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Marketing</div>
+            <a href="{{ url_for('campaigns_page') }}" class="nav-item {% if request.endpoint == 'campaigns_page' or request.endpoint == 'campaign_detail' %}active{% endif %}">
+                <i class="fas fa-paper-plane"></i>
+                <span>Campaigns</span>
+            </a>
+            <a href="{{ url_for('contacts_page') }}" class="nav-item {% if request.endpoint == 'contacts_page' %}active{% endif %}">
+                <i class="fas fa-users"></i>
+                <span>Contacts</span>
+            </a>
+            <a href="{{ url_for('segments_page') }}" class="nav-item {% if request.endpoint == 'segments_page' %}active{% endif %}">
+                <i class="fas fa-layer-group"></i>
+                <span>Segments</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="user-menu">
+            <div class="user-avatar">
+                {{ (user.full_name or user.email)[0] | upper }}
+            </div>
+            <div class="user-info">
+                <div class="user-name">{{ user.full_name or user.email }}</div>
+                <div class="user-role">{{ user.role | capitalize }}</div>
+            </div>
+            <form action="{{ url_for('api_logout') }}" method="POST" style="display: inline;" onsubmit="event.preventDefault(); logout();">
+                <button type="submit" style="background: none; border: none; color: var(--color-gray-400); cursor: pointer; padding: 0.25rem;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</aside>
+
+<script>
+async function logout() {
+    try {
+        const response = await fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        
+        if (response.ok) {
+            window.location.href = '/login';
+        }
+    } catch (error) {
+        console.error('Logout error:', error);
+        window.location.href = '/login';
+    }
+}
+</script>

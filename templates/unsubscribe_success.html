@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Unsubscribed - NexusCRM{% endblock %}
+
+{% block body %}
+<div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--color-primary-50) 0%, #F5F3FF 100%); padding: 2rem;">
+    <div class="card" style="max-width: 600px; width: 100%; margin: 0 auto;">
+        <div class="card-body" style="padding: 3rem; text-align: center;">
+            <!-- Success Icon -->
+            <div style="width: 100px; height: 100px; margin: 0 auto 2rem; background: linear-gradient(135deg, var(--color-success), #059669); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-check" style="font-size: 3rem; color: white;"></i>
+            </div>
+
+            <!-- Header -->
+            <h1 style="margin-bottom: 1rem;">You've Been Unsubscribed</h1>
+            
+            <p style="font-size: 1.125rem; color: var(--color-gray-600); margin-bottom: 2rem;">
+                You will no longer receive marketing emails from us.
+            </p>
+
+            <!-- Info Box -->
+            <div style="background: var(--color-info-light); padding: 1.5rem; border-radius: var(--radius-lg); margin-bottom: 2rem; text-align: left;">
+                <h3 style="font-size: 1rem; margin-bottom: 1rem; color: var(--color-info);">
+                    <i class="fas fa-info-circle"></i> What Happens Now?
+                </h3>
+                <ul style="margin: 0; padding-left: 1.5rem; color: var(--color-gray-700);">
+                    <li style="margin-bottom: 0.5rem;">You won't receive any more marketing emails</li>
+                    <li style="margin-bottom: 0.5rem;">You may still receive transactional emails (receipts, etc.)</li>
+                    <li style="margin-bottom: 0.5rem;">Your unsubscribe takes effect immediately</li>
+                    <li>You can resubscribe anytime by contacting us</li>
+                </ul>
+            </div>
+
+            <!-- Feedback (Optional) -->
+            <div style="background: var(--color-gray-50); padding: 1.5rem; border-radius: var(--radius-lg); margin-bottom: 2rem;">
+                <h3 style="font-size: 1rem; margin-bottom: 1rem;">
+                    <i class="fas fa-comment-dots"></i> Help Us Improve
+                </h3>
+                <p style="font-size: 0.875rem; color: var(--color-gray-600); margin-bottom: 1rem;">
+                    We'd love to know why you unsubscribed (optional):
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 0.5rem; text-align: left;">
+                    <label style="font-size: 0.875rem;">
+                        <input type="checkbox" style="margin-right: 0.5rem;">
+                        Too many emails
+                    </label>
+                    <label style="font-size: 0.875rem;">
+                        <input type="checkbox" style="margin-right: 0.5rem;">
+                        Content not relevant
+                    </label>
+                    <label style="font-size: 0.875rem;">
+                        <input type="checkbox" style="margin-right: 0.5rem;">
+                        Never signed up
+                    </label>
+                    <label style="font-size: 0.875rem;">
+                        <input type="checkbox" style="margin-right: 0.5rem;">
+                        Other reason
+                    </label>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-home"></i> Return to Homepage
+                </a>
+            </div>
+
+            <!-- Contact -->
+            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--color-gray-200);">
+                <p style="font-size: 0.875rem; color: var(--color-gray-500); margin-bottom: 0.5rem;">
+                    Changed your mind? Questions?
+                </p>
+                <p style="font-size: 0.875rem; color: var(--color-gray-500); margin-bottom: 0;">
+                    Contact us at <a href="mailto:support@nexuscrm.com" class="link-primary">support@nexuscrm.com</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
