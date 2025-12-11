@@ -55,12 +55,6 @@ python app.py
 
 Visit: http://localhost:5000
 
-## 🔐 Default Login Credentials
-
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | admin@nexuscrm.com | Admin123! |
-| Marketer | marketer@nexuscrm.com | Marketer123! |
 
 ## 📊 API Endpoints
 
